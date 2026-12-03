@@ -3,8 +3,8 @@
 Segundo parcial de Programación 3 – **Grupo 1**. App Android que consume tres APIs públicas
 y guarda sus datos en el teléfono con Room.
 
-> Estado: **Checkpoint 2** terminado (las tres APIs funcionan). La base de datos Room se
-> implementa en el Checkpoint 3.
+> Estado: **los tres checkpoints están terminados**. Las tres APIs funcionan y sus datos
+> se guardan en Room, por lo que la app se puede usar sin internet.
 
 ## Tecnologías
 
@@ -64,9 +64,6 @@ Existen **exactamente dos repositorios** para las tres APIs:
 
 ### Diagrama de clases
 
-> En el Checkpoint 2 los repositorios guardan los datos en memoria; el paquete `data.local`
-> (Room) del diagrama se implementa en el Checkpoint 3. El diagrama lo indica con una nota.
-
 ![Diagrama de clases](docs/diagrams/diagrama-clases.png)
 
 ### Diagrama de base de datos
@@ -81,9 +78,45 @@ java -jar plantuml.jar -tpng docs/diagrams/*.puml
 
 ## Funcionamiento de Room
 
-*(Se completa en el Checkpoint 3.)* La base de datos `AppDatabase` (archivo `mercado.db`)
-tendrá tres tablas independientes. La pantalla siempre leerá de Room y la API solo servirá para
-llenarla, de modo que los datos se conservan al cerrar la app y se ven sin internet.
+La base de datos `AppDatabase` (archivo `mercado.db`, versión 1) tiene **tres tablas
+independientes**. Cada tabla tiene su `@Entity` y su `@Dao`:
+
+| Tabla | Entity | DAO | Clave primaria |
+|---|---|---|---|
+| `productos` | `ProductoEntity` | `ProductoDao` | `id` |
+| `tipos_cambio` | `TipoCambioEntity` | `TipoCambioDao` | `(monedaBase, monedaCotizada)` |
+| `publicaciones` | `PublicacionEntity` | `PublicacionDao` | `id` |
+
+**Fuente única de verdad** (Etapa 2 de `MANUAL-PERSISTENCIA`):
+
+```
+API --llena--> Room --Flow--> Repositorio --> ViewModel --> Pantalla
+```
+
+1. Las pantallas **siempre muestran lo que hay en Room**. Los DAO devuelven `Flow`, así que
+   cuando una tabla cambia, la pantalla se vuelve a dibujar sola.
+2. Al abrir la app, el ViewModel pregunta si hay datos (`hayProductosGuardados()`). Si los hay,
+   se muestran al instante sin llamar a la API; si la tabla está vacía, se descargan.
+3. **Actualizar** descarga de la API y guarda con `@Insert(onConflict = REPLACE)`: las filas con
+   el mismo id (o el mismo par de monedas) se reemplazan por las nuevas.
+4. Si falla la red, los datos guardados siguen visibles y se muestra el error arriba de la lista.
+
+`tipos_cambio` usa una clave compuesta: hay una fila para USD-EUR y otra para USD-BOB, y cada
+actualización deja solo la cotización más reciente.
+
+Los ViewModels son `AndroidViewModel` porque necesitan el contexto de la app para abrir la base de
+datos con `AppDatabase.obtener(application)` (una sola instancia para toda la app).
+
+**Comprobación:** con datos descargados se cerró la app, se activó el modo avión y se volvió a
+abrir. Productos, tipos de cambio y publicaciones se ven desde Room. Para ver las tablas:
+*View > Tool Windows > App Inspection > Database Inspector*, base `mercado.db`.
+
+| Mercado sin internet | Publicaciones sin internet | Actualizar sin internet |
+|---|---|---|
+| ![](docs/capturas/cp3-mercado-sin-internet.png) | ![](docs/capturas/cp3-publicaciones-sin-internet.png) | ![](docs/capturas/cp3-actualizar-sin-internet.png) |
+
+> Limitación: Room guarda la **URL** de la imagen, no la imagen. Sin internet, las miniaturas de
+> los productos no se muestran (el resto de los datos sí).
 
 ## Cómo ejecutar
 
@@ -99,6 +132,6 @@ Desde la terminal: `gradlew assembleDebug`.
 |---|---|---|
 | 1. Diseño de clases y base de datos | 20 | Terminado |
 | 2. Implementación de APIs | 40 | Terminado |
-| 3. Implementación de base de datos | 40 | Pendiente |
+| 3. Implementación de base de datos | 40 | Terminado |
 
 El detalle de cada avance y los prompts usados están en [`docs/bitacora/`](docs/bitacora/).

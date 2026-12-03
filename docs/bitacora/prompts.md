@@ -66,3 +66,10 @@ la coherencia entre diagramas y código.
 - Implementó el Checkpoint 2 (DTO, servicios, Retrofit, 2 repositorios, ViewModels y pantallas),
   lo probó en el emulador con y sin internet, y actualizó el diagrama de clases para que coincida
   con el código (con una nota sobre lo que falta del Checkpoint 3).
+
+## Prompt 5 – "Sí, empieza" (Checkpoint 3)
+
+**Respuesta relevante:** implementó las tres entidades, los tres DAO y `AppDatabase`; conectó los
+dos repositorios a Room como fuente única de verdad y cambió los ViewModels a `AndroidViewModel`.
+Comprobó en el emulador que los datos se insertan, se consultan y se conservan al cerrar la app y
+en modo avión, revisó las tablas reales con SQLite y dejó los diagramas iguales al código final.

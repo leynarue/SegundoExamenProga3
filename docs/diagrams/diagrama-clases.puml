@@ -36,12 +36,16 @@ package "ui" {
     +error: String?
   }
   class MercadoViewModel {
+    -baseDeDatos: AppDatabase
+    -repositorio: MercadoRepository
     -cargando: MutableStateFlow<Boolean>
     -error: MutableStateFlow<String?>
     +uiState: StateFlow<MercadoUiState>
     +actualizar()
   }
   class PublicacionesViewModel {
+    -baseDeDatos: AppDatabase
+    -repositorio: PublicacionesRepository
     -cargando: MutableStateFlow<Boolean>
     -error: MutableStateFlow<String?>
     +uiState: StateFlow<PublicacionesUiState>
@@ -51,6 +55,10 @@ package "ui" {
 
 package "data" {
   class MercadoRepository {
+    -productoDao: ProductoDao
+    -tipoCambioDao: TipoCambioDao
+    -productosApi: DummyJsonService
+    -cambioApi: FrankfurterService
     +observarProductos(): Flow<List<Producto>>
     +observarTiposCambio(): Flow<List<TipoCambio>>
     +hayProductosGuardados(): Boolean
@@ -58,6 +66,8 @@ package "data" {
     +actualizarTiposCambio(): Resultado<Int>
   }
   class PublicacionesRepository {
+    -publicacionDao: PublicacionDao
+    -api: JsonPlaceholderService
     +observarPublicaciones(): Flow<List<Publicacion>>
     +hayPublicacionesGuardadas(): Boolean
     +actualizarPublicaciones(): Resultado<Int>
@@ -77,9 +87,13 @@ package "data" {
 
 package "data.remote" {
   class FabricaRetrofit <<object>> {
+    -clienteHttp: OkHttpClient
     +crear(baseUrl: String): Retrofit
   }
   class RetrofitClient <<object>> {
+    -URL_DUMMYJSON: String
+    -URL_FRANKFURTER: String
+    -URL_JSONPLACEHOLDER: String
     +productosApi: DummyJsonService
     +cambioApi: FrankfurterService
     +publicacionesApi: JsonPlaceholderService
@@ -120,6 +134,7 @@ package "data.remote" {
 
 package "data.local" {
   class AppDatabase {
+    -instancia: AppDatabase?
     +productoDao(): ProductoDao
     +tipoCambioDao(): TipoCambioDao
     +publicacionDao(): PublicacionDao
@@ -256,11 +271,4 @@ Resultado <|-- Exito
 Resultado <|-- Error
 ResultadoKt ..> Resultado
 
-note as Estado
-  <b>Checkpoint 2:</b> el paquete data.local (Room) todavia
-  no esta implementado; los repositorios guardan los datos
-  descargados en memoria (MutableStateFlow).
-  Las relaciones con AppDatabase y los DAO se implementan
-  en el Checkpoint 3.
-end note
 @enduml

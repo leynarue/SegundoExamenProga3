@@ -88,3 +88,47 @@ está pensado para Kotlin 2.x, por eso se usa Room 2.8.5.
 - Modo avión: se muestra "No hay conexión a internet..." con **Reintentar**.
   Captura: `docs/capturas/cp2-sin-internet.png`. Al cerrar la app los datos se pierden porque
   todavía no hay Room: eso es lo que resuelve el Checkpoint 3.
+- Commits `d292695`, `ca3e20e`, `311a3d3` y `f6d6610` publicados y verificados en GitHub.
+
+---
+
+## Checkpoint 3 – Implementación de base de datos (40 puntos)
+
+**Fecha:** 2026-12-03
+
+### Qué se hizo
+| Archivo | Para qué sirve |
+|---|---|
+| `data/local/ProductoEntity.kt` | Tabla `productos` (PK `id`) |
+| `data/local/TipoCambioEntity.kt` | Tabla `tipos_cambio` (PK compuesta `monedaBase` + `monedaCotizada`) |
+| `data/local/PublicacionEntity.kt` | Tabla `publicaciones` (PK `id`) |
+| `ProductoDao`, `TipoCambioDao`, `PublicacionDao` | Lectura con `Flow`, inserción con `REPLACE`, `contar()` |
+| `data/local/AppDatabase.kt` | `@Database` con las 3 tablas, singleton `obtener(context)`, archivo `mercado.db` |
+| `data/Mapeadores.kt` | Se agregan modelo → entidad y entidad → modelo |
+| `MercadoRepository`, `PublicacionesRepository` | Reciben sus DAO; leen de Room y guardan lo que llega de la API |
+| `MercadoViewModel`, `PublicacionesViewModel` | Pasan a `AndroidViewModel` para abrir la base de datos |
+
+Las pantallas no cambiaron: siguen observando el mismo `uiState`.
+
+### Comprobación (emulador Pixel)
+1. **Instalación limpia con internet:** se descargan los datos y se crea `databases/mercado.db`.
+2. **Contenido real de las tablas** (copiado del emulador con `adb run-as` y leído con SQLite):
+   - `productos`: 30 filas · `tipos_cambio`: 2 filas (USD-BOB 11.9523, USD-EUR 0.92022) ·
+     `publicaciones`: 100 filas.
+   - El SQL que generó Room coincide con el diagrama, por ejemplo:
+     `CREATE TABLE tipos_cambio (monedaBase TEXT NOT NULL, monedaCotizada TEXT NOT NULL,
+     tasa REAL NOT NULL, fecha TEXT NOT NULL, PRIMARY KEY(monedaBase, monedaCotizada))`.
+3. **Cerrar la app y abrirla en modo avión:** productos, tipos de cambio y publicaciones se ven
+   desde Room (capturas `cp3-mercado-sin-internet.png` y `cp3-publicaciones-sin-internet.png`).
+4. **Actualizar sin internet:** la lista guardada sigue visible y aparece el error arriba
+   (`cp3-actualizar-sin-internet.png`).
+5. `gradlew assembleDebug` → **BUILD SUCCESSFUL** (KSP genera el código de Room).
+
+### Diagramas
+- Se quitó la nota del Checkpoint 2 del diagrama de clases y se agregaron los atributos privados
+  reales (DAO y servicios de cada repositorio, `baseDeDatos` y `repositorio` de los ViewModels,
+  `instancia` de `AppDatabase`, URL de `RetrofitClient`, `clienteHttp` de `FabricaRetrofit`).
+- El diagrama de base de datos no cambió: coincide con el esquema generado por Room.
+
+### Limitación conocida
+Room guarda la URL de la imagen, no la imagen; sin internet las miniaturas no se ven.
