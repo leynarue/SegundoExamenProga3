@@ -1,8 +1,10 @@
 package com.example.segundoexamenproga3.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.segundoexamenproga3.data.PublicacionesRepository
+import com.example.segundoexamenproga3.data.local.AppDatabase
 import com.example.segundoexamenproga3.model.Publicacion
 import com.example.segundoexamenproga3.util.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,9 +20,10 @@ data class PublicacionesUiState(
     val error: String? = null
 )
 
-class PublicacionesViewModel : ViewModel() {
+class PublicacionesViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repositorio = PublicacionesRepository()
+    private val baseDeDatos = AppDatabase.obtener(application)
+    private val repositorio = PublicacionesRepository(baseDeDatos.publicacionDao())
 
     private val cargando = MutableStateFlow(false)
     private val error = MutableStateFlow<String?>(null)
@@ -39,6 +42,7 @@ class PublicacionesViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
+            // Si Room ya tiene publicaciones se muestran sin llamar a la API.
             if (!repositorio.hayPublicacionesGuardadas()) actualizar()
         }
     }

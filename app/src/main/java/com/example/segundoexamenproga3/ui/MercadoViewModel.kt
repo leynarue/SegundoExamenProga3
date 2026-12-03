@@ -1,8 +1,10 @@
 package com.example.segundoexamenproga3.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.segundoexamenproga3.data.MercadoRepository
+import com.example.segundoexamenproga3.data.local.AppDatabase
 import com.example.segundoexamenproga3.model.Producto
 import com.example.segundoexamenproga3.model.TipoCambio
 import com.example.segundoexamenproga3.util.Resultado
@@ -21,15 +23,17 @@ data class MercadoUiState(
     val error: String? = null
 )
 
-class MercadoViewModel : ViewModel() {
+// AndroidViewModel: da acceso al contexto de la app, necesario para abrir la base de datos.
+class MercadoViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repositorio = MercadoRepository()
+    private val baseDeDatos = AppDatabase.obtener(application)
+    private val repositorio = MercadoRepository(baseDeDatos.productoDao(), baseDeDatos.tipoCambioDao())
 
     // Estado de la conexion: solo este ViewModel lo cambia.
     private val cargando = MutableStateFlow(false)
     private val error = MutableStateFlow<String?>(null)
 
-    // Lo que ve la pantalla = datos del repositorio + estado de la conexion.
+    // Lo que ve la pantalla = datos guardados en Room + estado de la conexion.
     val uiState: StateFlow<MercadoUiState> = combine(
         repositorio.observarProductos(),
         repositorio.observarTiposCambio(),
@@ -45,7 +49,7 @@ class MercadoViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
-            // Si ya hay datos guardados se muestran sin llamar a la API.
+            // Si Room ya tiene datos se muestran al instante y NO se llama a la API.
             if (!repositorio.hayProductosGuardados()) actualizar()
         }
     }
