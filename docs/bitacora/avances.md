@@ -132,3 +132,26 @@ Las pantallas no cambiaron: siguen observando el mismo `uiState`.
 
 ### Limitación conocida
 Room guarda la URL de la imagen, no la imagen; sin internet las miniaturas no se ven.
+
+### Publicación
+- Commits `9d84168`, `d7964a9` y `51b548e` publicados en `main` y verificados en GitHub.
+
+---
+
+## Auditoría final
+
+**Fecha:** 2026-12-03 · Sin cambios de código.
+
+| Comprobación | Resultado |
+|---|---|
+| Las 3 APIs | Responden 200 y se ven en el emulador |
+| 2 repositorios | `MercadoRepository` (DummyJSON + Frankfurter) y `PublicacionesRepository` (JSONPlaceholder); la UI no usa Retrofit |
+| Room | Instalación limpia → 30 productos, 2 tipos de cambio, 100 publicaciones; se conservan tras cerrar la app dos veces y se ven en modo avión |
+| `gradlew clean assembleDebug` | BUILD SUCCESSFUL (también en un clon nuevo desde GitHub) |
+| Diagramas | Clases y miembros comparados con un script; tablas comparadas con el esquema real de Room: coinciden. Los PNG son idénticos a los generados desde los `.puml` |
+| Git | Árbol limpio; `main` local = `origin/main` = GitHub; 0 commits sin subir |
+
+**Observación honesta:** en el primer intento de la prueba de Room, la tabla `publicaciones`
+quedó vacía porque el script cerró la app con un tiempo de espera fijo, probablemente antes de
+que terminara la descarga (no se pudo confirmar la causa). Al repetir el ciclo esperando a que
+la pantalla mostrara los datos, se guardaron las 100 publicaciones y se conservaron.

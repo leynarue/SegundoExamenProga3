@@ -73,3 +73,23 @@ la coherencia entre diagramas y código.
 dos repositorios a Room como fuente única de verdad y cambió los ViewModels a `AndroidViewModel`.
 Comprobó en el emulador que los datos se insertan, se consultan y se conservan al cerrar la app y
 en modo avión, revisó las tablas reales con SQLite y dejó los diagramas iguales al código final.
+
+## Prompt 6 – Exportar la conversación
+
+**Prompt:** "Sí, expórtala".
+
+**Respuesta relevante:** exportó la sesión con la función *Export* de Claude Desktop a un `.zip`
+en la carpeta Descargas (13 MB). No se sube a GitHub porque puede contener datos de la cuenta;
+es la evidencia original para el profesor.
+
+## Prompt 7 – Auditoría final
+
+**Prompt (resumen fiel):** pedí una verificación completa sin modificar código: las 3 APIs, los
+2 repositorios, la persistencia de Room al cerrar y reabrir, `gradlew assembleDebug`, la
+coincidencia de los diagramas, README y bitácora, `git status`, `git log`, que todo esté publicado
+en `main` y cómo descargar y ejecutar el proyecto en Android Studio. Pedí no afirmar nada sin probarlo.
+
+**Respuesta relevante:** todas las comprobaciones pasaron (detalle en [avances.md](avances.md),
+sección *Auditoría final*). Informó que el primer intento de la prueba de Room dejó
+`publicaciones` vacía por el tiempo fijo del script y que al repetirla funcionó. Explicó cómo
+clonar el repositorio y ejecutarlo en el emulador. Después se agregó esta información a la bitácora.
