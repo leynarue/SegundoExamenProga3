@@ -1,0 +1,46 @@
+@startuml diagrama-base-datos
+' Diagrama de base de datos Room - archivo mercado.db (AppDatabase, version 1)
+' Regenerar: java -jar plantuml.jar -tpng docs/diagrams/*.puml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontSize 12
+hide circle
+hide methods
+
+title AppDatabase (Room sobre SQLite) - mercado.db, version 1
+
+entity "productos" as productos {
+  * id : INTEGER <<PK>>
+  --
+  * titulo : TEXT
+  * descripcion : TEXT
+  * categoria : TEXT
+  * precio : REAL  -- precio en USD
+  * imagenUrl : TEXT
+}
+
+entity "tipos_cambio" as tipos_cambio {
+  * monedaBase : TEXT <<PK>>  -- siempre "USD"
+  * monedaCotizada : TEXT <<PK>>  -- "EUR" o "BOB"
+  --
+  * tasa : REAL  -- 1 USD = tasa monedaCotizada
+  * fecha : TEXT  -- fecha de la cotizacion
+}
+
+entity "publicaciones" as publicaciones {
+  * id : INTEGER <<PK>>
+  --
+  * usuarioId : INTEGER
+  * titulo : TEXT
+  * contenido : TEXT
+}
+
+note bottom of tipos_cambio
+  Clave primaria compuesta (monedaBase, monedaCotizada):
+  una fila por par de monedas (USD-EUR y USD-BOB).
+  Al actualizar se reemplaza la fila (REPLACE),
+  asi siempre se guarda la cotizacion mas reciente.
+end note
+
+note "Las tres tablas son independientes:\nlas APIs no comparten claves, por eso no hay claves foraneas." as N1
+@enduml

@@ -1,0 +1,250 @@
+@startuml diagrama-clases
+' Diagrama de clases - Explorador de productos y mercado (Grupo 1)
+' Regenerar: java -jar plantuml.jar -tpng docs/diagrams/*.puml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontSize 12
+left to right direction
+hide empty members
+
+package "ui" {
+  class MainActivity {
+    +onCreate(savedInstanceState: Bundle?)
+  }
+  class MercadoScreen <<Composable>> {
+    +MercadoScreen(viewModel: MercadoViewModel)
+  }
+  class PublicacionesScreen <<Composable>> {
+    +PublicacionesScreen(viewModel: PublicacionesViewModel)
+  }
+  class MensajeDeError <<Composable>> {
+    +MensajeDeError(mensaje: String, onReintentar: () -> Unit)
+  }
+  class MercadoUiState <<data>> {
+    +productos: List<Producto>
+    +tiposCambio: List<TipoCambio>
+    +cargando: Boolean
+    +error: String?
+  }
+  class PublicacionesUiState <<data>> {
+    +publicaciones: List<Publicacion>
+    +cargando: Boolean
+    +error: String?
+  }
+  class MercadoViewModel {
+    +uiState: StateFlow<MercadoUiState>
+    +actualizar()
+  }
+  class PublicacionesViewModel {
+    +uiState: StateFlow<PublicacionesUiState>
+    +actualizar()
+  }
+}
+
+package "data" {
+  class MercadoRepository {
+    +observarProductos(): Flow<List<Producto>>
+    +observarTiposCambio(): Flow<List<TipoCambio>>
+    +hayProductosGuardados(): Boolean
+    +actualizarProductos(): Resultado<Int>
+    +actualizarTiposCambio(): Resultado<Int>
+  }
+  class PublicacionesRepository {
+    +observarPublicaciones(): Flow<List<Publicacion>>
+    +hayPublicacionesGuardadas(): Boolean
+    +actualizarPublicaciones(): Resultado<Int>
+  }
+  class Mapeadores <<archivo>> {
+    +ProductoDto.aModelo(): Producto
+    +TipoCambioDto.aModelo(): TipoCambio
+    +PublicacionDto.aModelo(): Publicacion
+    +Producto.aEntidad(): ProductoEntity
+    +TipoCambio.aEntidad(): TipoCambioEntity
+    +Publicacion.aEntidad(): PublicacionEntity
+    +ProductoEntity.aModelo(): Producto
+    +TipoCambioEntity.aModelo(): TipoCambio
+    +PublicacionEntity.aModelo(): Publicacion
+  }
+}
+
+package "data.remote" {
+  class FabricaRetrofit <<object>> {
+    +crear(baseUrl: String): Retrofit
+  }
+  class RetrofitClient <<object>> {
+    +productosApi: DummyJsonService
+    +cambioApi: FrankfurterService
+    +publicacionesApi: JsonPlaceholderService
+  }
+  interface DummyJsonService {
+    +obtenerProductos(): ProductosResponse
+  }
+  interface FrankfurterService {
+    +obtenerTiposCambio(base: String, quotes: String): List<TipoCambioDto>
+  }
+  interface JsonPlaceholderService {
+    +obtenerPublicaciones(): List<PublicacionDto>
+  }
+  class ProductosResponse <<DTO>> {
+    +products: List<ProductoDto>
+  }
+  class ProductoDto <<DTO>> {
+    +id: Int
+    +title: String
+    +description: String
+    +category: String
+    +price: Double
+    +thumbnail: String
+  }
+  class TipoCambioDto <<DTO>> {
+    +date: String
+    +base: String
+    +quote: String
+    +rate: Double
+  }
+  class PublicacionDto <<DTO>> {
+    +userId: Int
+    +id: Int
+    +title: String
+    +body: String
+  }
+}
+
+package "data.local" {
+  class AppDatabase {
+    +productoDao(): ProductoDao
+    +tipoCambioDao(): TipoCambioDao
+    +publicacionDao(): PublicacionDao
+    +obtener(context: Context): AppDatabase
+  }
+  interface ProductoDao {
+    +observarTodos(): Flow<List<ProductoEntity>>
+    +insertarTodos(productos: List<ProductoEntity>)
+    +contar(): Int
+  }
+  interface TipoCambioDao {
+    +observarTodos(): Flow<List<TipoCambioEntity>>
+    +insertarTodos(tipos: List<TipoCambioEntity>)
+  }
+  interface PublicacionDao {
+    +observarTodas(): Flow<List<PublicacionEntity>>
+    +insertarTodas(publicaciones: List<PublicacionEntity>)
+    +contar(): Int
+  }
+  class ProductoEntity <<Entity>> {
+    +id: Int {PK}
+    +titulo: String
+    +descripcion: String
+    +categoria: String
+    +precio: Double
+    +imagenUrl: String
+  }
+  class TipoCambioEntity <<Entity>> {
+    +monedaBase: String {PK}
+    +monedaCotizada: String {PK}
+    +tasa: Double
+    +fecha: String
+  }
+  class PublicacionEntity <<Entity>> {
+    +id: Int {PK}
+    +usuarioId: Int
+    +titulo: String
+    +contenido: String
+  }
+}
+
+package "model" {
+  class Producto <<data>> {
+    +id: Int
+    +titulo: String
+    +descripcion: String
+    +categoria: String
+    +precio: Double
+    +imagenUrl: String
+  }
+  class TipoCambio <<data>> {
+    +monedaBase: String
+    +monedaCotizada: String
+    +tasa: Double
+    +fecha: String
+    +convertir(montoUsd: Double): Double
+  }
+  class Publicacion <<data>> {
+    +id: Int
+    +usuarioId: Int
+    +titulo: String
+    +contenido: String
+  }
+}
+
+package "util" {
+  abstract class "Resultado<T>" as Resultado <<sealed>>
+  class "Exito<T>" as Exito {
+    +datos: T
+  }
+  class Error {
+    +mensaje: String
+  }
+  class ResultadoKt <<archivo>> {
+    +llamarApi(bloque: suspend () -> T): Resultado<T>
+  }
+}
+
+' --- Vista -> ViewModel ---
+MainActivity --> MercadoScreen
+MainActivity --> PublicacionesScreen
+MercadoScreen --> MercadoViewModel
+PublicacionesScreen --> PublicacionesViewModel
+MercadoScreen ..> MensajeDeError
+PublicacionesScreen ..> MensajeDeError
+MercadoViewModel *-- MercadoUiState
+PublicacionesViewModel *-- PublicacionesUiState
+
+' --- ViewModel -> Repositorio (exactamente 2) ---
+MercadoViewModel --> MercadoRepository
+PublicacionesViewModel --> PublicacionesRepository
+MercadoViewModel ..> AppDatabase : obtener()
+PublicacionesViewModel ..> AppDatabase : obtener()
+
+' --- Repositorio -> API y Room ---
+MercadoRepository --> DummyJsonService
+MercadoRepository --> FrankfurterService
+MercadoRepository --> ProductoDao
+MercadoRepository --> TipoCambioDao
+PublicacionesRepository --> JsonPlaceholderService
+PublicacionesRepository --> PublicacionDao
+MercadoRepository ..> Mapeadores
+PublicacionesRepository ..> Mapeadores
+MercadoRepository ..> ResultadoKt
+PublicacionesRepository ..> ResultadoKt
+
+' --- Retrofit ---
+RetrofitClient ..> FabricaRetrofit
+RetrofitClient --> DummyJsonService
+RetrofitClient --> FrankfurterService
+RetrofitClient --> JsonPlaceholderService
+DummyJsonService ..> ProductosResponse
+ProductosResponse *-- ProductoDto
+FrankfurterService ..> TipoCambioDto
+JsonPlaceholderService ..> PublicacionDto
+
+' --- Room ---
+AppDatabase --> ProductoDao
+AppDatabase --> TipoCambioDao
+AppDatabase --> PublicacionDao
+ProductoDao ..> ProductoEntity
+TipoCambioDao ..> TipoCambioEntity
+PublicacionDao ..> PublicacionEntity
+
+' --- Estado de la pantalla usa modelos ---
+MercadoUiState o-- Producto
+MercadoUiState o-- TipoCambio
+PublicacionesUiState o-- Publicacion
+
+' --- Resultado ---
+Resultado <|-- Exito
+Resultado <|-- Error
+ResultadoKt ..> Resultado
+@enduml
