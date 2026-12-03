@@ -3,8 +3,8 @@
 Segundo parcial de Programación 3 – **Grupo 1**. App Android que consume tres APIs públicas
 y guarda sus datos en el teléfono con Room.
 
-> Estado: **Checkpoint 1** terminado (diseño y estructura del proyecto). Las APIs se
-> implementan en el Checkpoint 2 y la base de datos en el Checkpoint 3.
+> Estado: **Checkpoint 2** terminado (las tres APIs funcionan). La base de datos Room se
+> implementa en el Checkpoint 3.
 
 ## Tecnologías
 
@@ -23,6 +23,30 @@ y guarda sus datos en el teléfono con Room.
 | Frankfurter | `https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR,BOB` | Tipos de cambio USD → EUR y USD → BOB |
 | JSONPlaceholder | `https://jsonplaceholder.typicode.com/posts` | Publicaciones con título y contenido |
 
+### Funcionalidad de las APIs
+
+- **Pestaña Mercado:** muestra los tipos de cambio de Frankfurter (1 USD = x EUR y 1 USD = x BOB)
+  y la lista de productos de DummyJSON con su imagen, categoría y precio en **USD, EUR y BOB**.
+  La conversión la hace `TipoCambio.convertir(montoUsd)` = `montoUsd * tasa`.
+- **Pestaña Publicaciones:** lista las publicaciones de JSONPlaceholder (título, contenido,
+  número de publicación y usuario).
+- Botón **Actualizar** en cada pestaña. Si no hay internet se muestra un mensaje de error con
+  el botón **Reintentar**.
+
+Flujo de una llamada (por ejemplo, productos):
+
+```
+MercadoScreen → MercadoViewModel.actualizar() → MercadoRepository.actualizarProductos()
+   → llamarApi { DummyJsonService.obtenerProductos() }  → ProductoDto.aModelo() → Producto
+```
+
+`llamarApi` (en `util/Resultado.kt`) atrapa las excepciones y devuelve `Resultado.Exito` o
+`Resultado.Error`, igual que en el `MANUAL-RETROFIT`. La usan los dos repositorios.
+
+| Mercado | Publicaciones | Sin internet |
+|---|---|---|
+| ![Mercado](docs/capturas/cp2-mercado.png) | ![Publicaciones](docs/capturas/cp2-publicaciones.png) | ![Sin internet](docs/capturas/cp2-sin-internet.png) |
+
 ## Arquitectura
 
 ```
@@ -39,6 +63,9 @@ Existen **exactamente dos repositorios** para las tres APIs:
 | `PublicacionesRepository` | JSONPlaceholder | `publicaciones` |
 
 ### Diagrama de clases
+
+> En el Checkpoint 2 los repositorios guardan los datos en memoria; el paquete `data.local`
+> (Room) del diagrama se implementa en el Checkpoint 3. El diagrama lo indica con una nota.
 
 ![Diagrama de clases](docs/diagrams/diagrama-clases.png)
 
@@ -71,7 +98,7 @@ Desde la terminal: `gradlew assembleDebug`.
 | Checkpoint | Puntos | Estado |
 |---|---|---|
 | 1. Diseño de clases y base de datos | 20 | Terminado |
-| 2. Implementación de APIs | 40 | Pendiente |
+| 2. Implementación de APIs | 40 | Terminado |
 | 3. Implementación de base de datos | 40 | Pendiente |
 
 El detalle de cada avance y los prompts usados están en [`docs/bitacora/`](docs/bitacora/).

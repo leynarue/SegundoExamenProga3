@@ -15,12 +15,14 @@ package "ui" {
   }
   class MercadoScreen <<Composable>> {
     +MercadoScreen(viewModel: MercadoViewModel)
+    -TarjetaTiposCambio(tiposCambio: List<TipoCambio>)
+    -TarjetaProducto(producto: Producto, tiposCambio: List<TipoCambio>)
   }
   class PublicacionesScreen <<Composable>> {
     +PublicacionesScreen(viewModel: PublicacionesViewModel)
   }
   class MensajeDeError <<Composable>> {
-    +MensajeDeError(mensaje: String, onReintentar: () -> Unit)
+    +MensajeDeError(mensaje: String, onReintentar: () -> Unit, modifier: Modifier)
   }
   class MercadoUiState <<data>> {
     +productos: List<Producto>
@@ -34,10 +36,14 @@ package "ui" {
     +error: String?
   }
   class MercadoViewModel {
+    -cargando: MutableStateFlow<Boolean>
+    -error: MutableStateFlow<String?>
     +uiState: StateFlow<MercadoUiState>
     +actualizar()
   }
   class PublicacionesViewModel {
+    -cargando: MutableStateFlow<Boolean>
+    -error: MutableStateFlow<String?>
     +uiState: StateFlow<PublicacionesUiState>
     +actualizar()
   }
@@ -239,6 +245,8 @@ TipoCambioDao ..> TipoCambioEntity
 PublicacionDao ..> PublicacionEntity
 
 ' --- Estado de la pantalla usa modelos ---
+MercadoScreen ..> Producto
+MercadoScreen ..> TipoCambio
 MercadoUiState o-- Producto
 MercadoUiState o-- TipoCambio
 PublicacionesUiState o-- Publicacion
@@ -247,4 +255,12 @@ PublicacionesUiState o-- Publicacion
 Resultado <|-- Exito
 Resultado <|-- Error
 ResultadoKt ..> Resultado
+
+note as Estado
+  <b>Checkpoint 2:</b> el paquete data.local (Room) todavia
+  no esta implementado; los repositorios guardan los datos
+  descargados en memoria (MutableStateFlow).
+  Las relaciones con AppDatabase y los DAO se implementan
+  en el Checkpoint 3.
+end note
 @enduml

@@ -51,3 +51,18 @@ estructura, verificar el repositorio y el remoto sin borrar `.git`, crear la est
 - Probó kapt: falla con *"The 'org.jetbrains.kotlin.kapt' plugin is not compatible with built-in
   Kotlin support"*. Por eso se usa **KSP** con Room 2.8.5 (ver [avances.md](avances.md)).
 - Escribió los diagramas en PlantUML, esta bitácora y el README.
+
+## Prompt 4 – Confirmación del remoto y Checkpoint 2
+
+**Prompt (resumen fiel):** confirmé que el repositorio correcto es
+`https://github.com/leynarue/SegundoExamenProga3.git` y autoricé descargar PlantUML desde Maven
+Central. Pedí generar los PNG, revisarlos, comprobar el README, hacer push de los commits del
+Checkpoint 1, verificarlos en GitHub, comprobar que compile y comenzar el Checkpoint 2 manteniendo
+la coherencia entre diagramas y código.
+
+**Respuesta relevante:**
+- Descargó PlantUML 1.2026.9 (verificando su SHA-1), generó los dos PNG y los revisó.
+- Hizo push de los commits y comprobó en GitHub que el commit remoto coincide con el local.
+- Implementó el Checkpoint 2 (DTO, servicios, Retrofit, 2 repositorios, ViewModels y pantallas),
+  lo probó en el emulador con y sin internet, y actualizó el diagrama de clases para que coincida
+  con el código (con una nota sobre lo que falta del Checkpoint 3).
